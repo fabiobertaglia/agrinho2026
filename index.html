@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrinho 2026: Agro Forte e Sustentável</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { color: #81c784; margin-bottom: 5px; }
+        h2 { color: #a5d6a7; font-size: 1.1rem; margin-top: 0; font-weight: 400; }
+        
+        .container {
+            background-color: #1e1e1e;
+            border: 2px solid #2e7d32;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #252525;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .status-item { font-size: 1rem; }
+        .val { font-weight: bold; color: #ffb74d; }
+        .sustentavel { color: #64b5f6; }
+
+        .btn {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px;
+            margin: 6px 0;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background-color: #388e3c; }
+        .btn:active { transform: scale(0.99); }
+        .btn-alt { background-color: #1565c0; }
+        .btn-alt:hover { background-color: #1976d2; }
+        
+        .logs {
+            margin-top: 20px;
+            background: #0a0a0a;
+            padding: 12px;
+            height: 100px;
+            overflow-y: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            color: #a5d6a7;
+            border: 1px solid #333;
+        }
+        
+        .alerta { color: #e57373 !important; }
+    </style>
+</head>
+<body>
+
+    <h1>🌱 Agrinho 2026</h1>
+    <h2>Agro Forte, Futuro Sustentável</h2>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="status-item">💰 Moedas Agro: <span class="val" id="moedas">150</span></div>
+            <div class="status-item">🌾 Sacas em Estoque: <span class="val" id="estoque">0</span></div>
+            <div class="status-item">🧪 Nível Tech: <span class="val" id="tech">1</span></div>
+            <div class="status-item">💧 Saúde da Água: <span class="val sustentavel" id="agua">100%</span></div>
+            <div class="status-item">🪵 Nutrientes do Solo: <span class="val sustentavel" id="solo">100%</span></div>
+            <div class="status-item">📅 Ano de Safra: <span class="val" id="turno">1</span></div>
+        </div>
+
+        <h3>Gerenciamento do Campo</h3>
+        <button class="btn" onclick="plantarColher()">Plantar & Colher Safra Coletiva</button>
+        <button class="btn" onclick="venderSafra()">Vender Produção Armazenada</button>
+        
+        <h3>Práticas Sustentáveis & Tecnologia</h3>
+        <button class="btn btn-alt" onclick="comprarTech()">Evoluir Maquinário (Custo: <span id="custoTech">100</span> Moedas)</button>
+        <button class="btn btn-alt" onclick="recuperarAmbiente()">Aplicar Rotação de Culturas e Bioinsumos (Custo: 40 Moedas)</button>
+
+        <div class="logs" id="logBox">
+            [Sistema]: Jogo Iniciado. O equilíbrio entre produção e meio ambiente é a chave para a vitória!
+        </div>
+    </div>
+
+    <script>
+        // Estado inicial do jogo
+        let moedas = 150;
+        let estoque = 0;
+        let nivelTech = 1;
+        let saudeAgua = 100;
+        let saudeSolo = 100;
+        let turno = 1;
+        let custoTech = 100;
+
+        const logBox = document.getElementById('logBox');
+
+        function renderizar() {
+            document.getElementById('moedas').innerText = moedas;
+            document.getElementById('estoque').innerText = estoque;
+            document.getElementById('tech').innerText = nivelTech;
+            document.getElementById('agua').innerText = saudeAgua + "%";
+            document.getElementById('solo').innerText = saudeSolo + "%";
+            document.getElementById('turno').innerText = turno;
+            document.getElementById('custoTech').innerText = custoTech;
+
+            // Alertas visuais se o ecossistema estiver colapsando
+            if(saudeAgua < 40) document.getElementById('agua').classList.add('alerta');
+            else document.getElementById('agua').classList.remove('alerta');
+            
+            if(saudeSolo < 40) document.getElementById('solo').classList.add('alerta');
+            else document.getElementById('solo').classList.remove('alerta');
+        }
+
+        function log(mensagem, erro = false) {
+            const classe = erro ? ' class="alerta"' : '';
+            logBox.innerHTML += `<br><span${classe}>[Ano ${turno}]: ${mensagem}</span>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function plantarColher() {
+            if (saudeSolo <= 10 || saudeAgua <= 10) {
+                log("A terra está muito degradada! Recupere o ambiente antes de plantar de novo.", true);
+                return;
+            }
+
+            // A produção escala com a tecnologia
+            let producao = nivelTech * 5;
+            estoque += producao;
+            
+            // Impacto ambiental varia com o nível tecnológico tradicional
+            let impactoSolo = 12 - nivelTech; 
+            let impactoAgua = 10;
+
+            saudeSolo = Math.max(0, saudeSolo - impactoSolo);
+            saudeAgua = Math.max(0, saudeAgua - impactoAgua);
+            
+            log(`Plantação realizada! Colhidas +${producao} sacas. Solo (-${impactoSolo}%), Água (-${impactoAgua}%).`);
+            verificarEventosDoAno();
+            turno++;
+            renderizar();
+        }
+
+        function venderSafra() {
+            if (estoque > 0) {
+                let lucro = estoque * 12;
+                moedas += lucro;
+                log(`Venda concluída! Você comercializou o estoque por +${lucro} moedas.`);
+                estoque = 0;
+                renderizar();
+            } else {
+                log("Não há sacas estocadas no silo para vender.", true);
+            }
+        }
+
+        function comprarTech() {
+            if (moedas >= custoTech) {
+                moedas -= custoTech;
+                nivelTech++;
+                custoTech = Math.floor(custoTech * 1.8);
+                log(`Tecnologia atualizada para Nível ${nivelTech}! A eficiência das safras aumentou.`);
+                renderizar();
+            } else {
+                log("Créditos insuficientes para atualizar maquinários.", true);
+            }
+        }
+
+        function recuperarAmbiente() {
+            if (moedas >= 40) {
+                moedas -= 40;
+                saudeSolo = Math.min(100, saudeSolo + 35);
+                saudeAgua = Math.min(100, saudeAgua + 25);
+                log("Rotação de culturas e bioinsumos aplicados! Solo e recursos hídricos restaurados.");
+                renderizar();
+            } else {
+                log("Moedas insuficientes para investir em manejo sustentável.", true);
+            }
+        }
+
+        function verificarEventosDoAno() {
+            // Evento aleatório simulando desafios reais do campo
+            let chance = Math.random();
+            if (chance < 0.25) {
+                log("⚠️ Clima severo! Uma estiagem passageira afetou a região. Água caiu -15%.", true);
+                saudeAgua = Math.max(0, saudeAgua - 15);
+            } else if (chance > 0.85) {
+                log("🎉 O projeto Agrinho premiou sua fazenda por boas práticas! Ganhou +50 moedas.");
+                moedas += 50;
+            }
+            
+            // Fim de jogo por degradação
+            if(saudeSolo <= 0 || saudeAgua <= 0) {
+                log("🚨 GAME OVER: O ecossistema colapsou por falta de manejo sustentável! Reinicie a página.", true);
+            }
+        }
+    </script>
+</body>
+</html>
